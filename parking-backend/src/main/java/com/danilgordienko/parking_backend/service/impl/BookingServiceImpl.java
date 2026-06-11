@@ -1,0 +1,128 @@
+package com.danilgordienko.parking_backend.service.impl;
+
+import com.danilgordienko.parking_backend.dao.BookingDao;
+import com.danilgordienko.parking_backend.exception.ResourceNotFoundException;
+import com.danilgordienko.parking_backend.exception.SpotAlreadyOccupiedException;
+import com.danilgordienko.parking_backend.model.dto.BookingDto;
+import com.danilgordienko.parking_backend.model.dto.BookingsDto;
+import com.danilgordienko.parking_backend.model.mapping.BookingMapping;
+import com.danilgordienko.parking_backend.service.BookingService;
+import com.danilgordienko.parking_backend.service.ParkingSpotService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class BookingServiceImpl implements BookingService {
+
+    private final BookingDao bookingDao;
+    private final ParkingSpotService parkingSpotService;
+    private final BookingMapping bookingMapping;
+
+    /**
+     * Получает список всех бронирований.
+     *
+     * @return список бронирований
+     */
+    @Override
+    public BookingsDto getAll() {
+        log.debug("Getting all bookings");
+
+        var bookings = bookingDao.getAllBookings();
+        var result = bookingMapping.toBookingsDto(bookings);
+
+        log.debug("Retrieved {} bookings", bookings.size());
+
+        return result;
+    }
+
+    /**
+     * Получает бронирование по набору параметров.
+     *
+     * @param number номер автомобиля
+     * @param name имя владельца
+     * @return найденное бронирование
+     */
+    @Override
+    public BookingsDto getBookingWithQuery(String number, String name) {
+        log.debug("Getting booking with number={}, ownerName={}", number, name);
+
+        var bookings = bookingDao.getBookingWithQuery(number, name);
+        var result = bookingMapping.toBookingsDto(bookings);
+
+        log.debug("Retrieved {} bookings with number={}, ownerName={}", bookings.size(), number, name);
+
+        return result;
+    }
+
+    /**
+     * Создает новое бронирование и помечает парковочное место как занятое.
+     *
+     * @param booking данные бронирования
+     * @return созданное бронирование
+     * @throws SpotAlreadyOccupiedException если место уже занято
+     */
+    @Override
+    @Transactional
+    public BookingDto create(BookingDto booking) {
+        log.debug("Creating booking for carId={}, spotId={}", booking.getCarId(), booking.getSpotId());
+
+        var spot = parkingSpotService.getById(booking.getSpotId());
+
+        if (spot.isOccupied())
+            throw new SpotAlreadyOccupiedException("Spot with id " + spot.getId() + " already occupied");
+
+        bookingDao.createBooking(bookingMapping.toBooking(booking));
+
+        spot.setOccupied(true);
+        parkingSpotService.update(spot, booking.getSpotId());
+
+        log.debug("Booking created successfully for spotId={}", booking.getSpotId());
+
+        return booking;
+    }
+
+    /**
+     * Освобождает парковочное место и завершает бронирование.
+     *
+     * @param id идентификатор бронирования
+     * @throws ResourceNotFoundException если бронирование не найдено
+     */
+    @Override
+    @Transactional
+    public void release(Long id) {
+        log.info("Releasing booking with id={}", id);
+
+        try {
+            var spotId = bookingDao.getSpotId(id);
+            var spot = parkingSpotService.getById(spotId);
+            bookingDao.releaseBooking(id);
+
+            spot.setOccupied(false);
+            parkingSpotService.update(spot, spotId);
+
+            log.info("Booking with id={} released successfully, spotId={}", id, spotId);
+
+        } catch (EmptyResultDataAccessException e) {
+            throw new ResourceNotFoundException("Booking with " + id + " not found");
+        }
+    }
+
+    /**
+     * Отмечает бронирование как оплаченное.
+     *
+     * @param id идентификатор бронирования
+     */
+    @Override
+    public void pay(Long id) {
+        log.info("Paying booking with id={}", id);
+
+        bookingDao.payBooking(id);
+
+        log.info("Booking with id={} paid successfully", id);
+    }
+}

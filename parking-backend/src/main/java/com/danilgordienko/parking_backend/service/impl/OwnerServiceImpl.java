@@ -1,0 +1,125 @@
+package com.danilgordienko.parking_backend.service.impl;
+
+import com.danilgordienko.parking_backend.dao.OwnerDao;
+import com.danilgordienko.parking_backend.exception.ResourceNotFoundException;
+import com.danilgordienko.parking_backend.model.dto.OwnerDto;
+import com.danilgordienko.parking_backend.model.dto.OwnersDto;
+import com.danilgordienko.parking_backend.model.mapping.OwnerMapping;
+import com.danilgordienko.parking_backend.service.OwnerService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class OwnerServiceImpl implements OwnerService {
+
+    private final OwnerDao ownerDao;
+    private final OwnerMapping ownerMapping;
+
+    /**
+     * Получает список всех владельцев.
+     *
+     * @return список владельцев
+     */
+    @Override
+    public OwnersDto getAll() {
+        log.debug("Getting all owners");
+
+        var owners = ownerDao.getAllOwners();
+        var result = ownerMapping.toOwnersDto(owners);
+
+        log.debug("Retrieved {} owners", owners.size());
+
+        return result;
+    }
+
+    /**
+     * Получает владельца по имени.
+     *
+     * @param name имя владельца
+     * @return найденный владелец
+     */
+    @Override
+    public OwnerDto getOwnerByName(String name) {
+        log.debug("Getting owner with name={}", name);
+
+        var owner = ownerDao.getOwnerByName(name)
+                .orElseThrow(() -> new ResourceNotFoundException("Owner with name " + name + " not found"));
+
+        log.debug("Owner with name={} found", name);
+
+        return ownerMapping.toOwnerDto(owner);
+    }
+
+    /**
+     * Получает владельца по идентификатору.
+     *
+     * @param id идентификатор владельца
+     * @return найденный владелец
+     * @throws ResourceNotFoundException если владелец не найден
+     */
+    @Override
+    public OwnerDto getById(Long id) {
+        log.debug("Getting owner with id={}", id);
+
+        var owner = ownerDao.getOwnerById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Owner with id " + id + " not found"));
+
+        log.debug("Owner with id={} found", id);
+
+        return ownerMapping.toOwnerDto(owner);
+    }
+
+    /**
+     * Создает нового владельца.
+     *
+     * @param owner данные владельца
+     * @return созданный владелец
+     */
+    @Override
+    public OwnerDto create(OwnerDto owner) {
+        log.debug("Creating owner with name: {}", owner.getFullName());
+
+        ownerDao.createOwner(ownerMapping.toOwner(owner));
+
+        log.debug("Owner with name: {} created successfully", owner.getFullName());
+
+        return owner;
+    }
+
+    /**
+     * Обновляет данные владельца.
+     *
+     * @param owner новые данные владельца
+     * @param id идентификатор владельца
+     * @return обновленный владелец
+     */
+    @Override
+    public OwnerDto update(OwnerDto owner, Long id) {
+        log.debug("Updating owner with id={}", id);
+
+        ownerDao.updateOwner(ownerMapping.toOwner(owner), id);
+
+        log.debug("Owner with id={} updated successfully", id);
+
+        return owner;
+    }
+
+    /**
+     * Удаляет владельца по идентификатору.
+     *
+     * @param id идентификатор владельца
+     * @throws ResourceNotFoundException если владелец не найден
+     */
+    @Override
+    public void delete(Long id) {
+        log.debug("Deleting owner with id={}", id);
+
+        if (ownerDao.delete(id) == 0)
+            throw new ResourceNotFoundException("Owner with id " + id + " not found");
+
+        log.debug("Owner with id={} deleted successfully", id);
+    }
+}
