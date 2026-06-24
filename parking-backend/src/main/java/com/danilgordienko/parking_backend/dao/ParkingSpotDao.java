@@ -52,12 +52,11 @@ public class ParkingSpotDao {
     }
 
     public ParkingSpot updateParkingSpot(ParkingSpot parkingSpot, Long id) {
-        int a = jdbcTemplate.update(
+        jdbcTemplate.update(
                 "UPDATE parking_spots SET spot_number = ?, is_occupied = ? WHERE id = ?",
                 parkingSpot.getNumber(),
                 parkingSpot.isOccupied(),
                 id);
-        log.info("a " + a + " a " + parkingSpot.isOccupied());
         return parkingSpot;
     }
 

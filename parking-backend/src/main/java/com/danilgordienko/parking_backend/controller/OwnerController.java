@@ -25,49 +25,49 @@ public class OwnerController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        log.info("GET /api/v1/owners/ - Request for owners");
+        log.info("Request for owners");
         var response = ownerService.getAll(page, size);
-        log.info("GET /api/v1/owners/ - Got owners, count: {}", response.content().size());
+        log.info("Got owners, count: {}", response.content().size());
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("search")
     public ResponseEntity<OwnerDto> getOwnersByName(@RequestParam String name) {
-        log.info("GET /api/v1/owners/ - Request for owners, name filter: {}", name);
+        log.info("Request for owners, name filter: {}", name);
         var response = ownerService.getOwnerByName(name);
-        log.info("GET /api/v1/owners/ - Got owner with name: {}", response.getFullName());
+        log.info("Got owner with name: {}", response.getFullName());
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("{id}")
     public ResponseEntity<OwnerDto> getOwner(@PathVariable Long id) {
-        log.info("GET /api/v1/owners/{} - Request for owner with id: {}", id, id);
+        log.info("Request for owner with id: {}", id);
         var response = ownerService.getById(id);
-        log.info("GET /api/v1/owners/{} - Got owner with id: {}", id, id);
+        log.info("Got owner with id: {}", id);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping
     public ResponseEntity<OwnerDto> addOwner(@RequestBody @Valid OwnerDto owner) {
-        log.info("POST /api/v1/owners/ - Request to add owner: {}", owner.getFullName());
+        log.info("Request to add owner: {}", owner.getFullName());
         var response = ownerService.create(owner);
-        log.info("POST /api/v1/owners/ - Added owner with id: {}", response.getId());
+        log.info("Added owner with id: {}", response.getId());
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("{id}")
     public ResponseEntity<OwnerDto> updateOwner(@RequestBody @Valid OwnerDto owner, @PathVariable Long id) {
-        log.info("PUT /api/v1/owners/{} - Request to update owner with id: {}", owner.getId(), owner.getId());
+        log.info("Request to update owner with id: {}", owner.getId());
         var response = ownerService.update(owner, id);
-        log.info("PUT /api/v1/owners/{} - Updated owner with id: {}", owner.getId(), owner.getId());
+        log.info("Updated owner with id: {}", owner.getId());
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("{id}")
     public ResponseEntity<Void> deleteOwner(@PathVariable Long id) {
-        log.info("DELETE /api/v1/owners/{} - Request to delete owner with id: {}", id, id);
+        log.info("Request to delete owner with id: {}", id);
         ownerService.delete(id);
-        log.info("DELETE /api/v1/owners/{} - Deleted owner with id: {}", id, id);
+        log.info("Deleted owner with id: {}", id);
         return ResponseEntity.noContent().build();
     }
 }

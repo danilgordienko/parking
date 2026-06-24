@@ -25,9 +25,9 @@ public class BookingController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        log.info("GET /api/v1/bookings/ - Request for bookings");
+        log.info("Request for bookings");
         var response = bookingService.getAll(page, size);
-        log.info("GET /api/v1/bookings/ - Got bookings, count: {}", response.content().size());
+        log.info("Got bookings, count: {}", response.content().size());
         return ResponseEntity.ok(response);
     }
 
@@ -38,33 +38,33 @@ public class BookingController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        log.info("GET /api/v1/bookings/ - Request for bookings, number: {}, name: {} ", number, name );
+        log.info("Request for bookings, number: {}, name: {} ", number, name );
         var response = bookingService.getBookingWithQuery(number, name, page, size );
-        log.info("GET /api/v1/bookings/ - Got bookings, count: {}", response.content().size());
+        log.info("Got bookings, count: {}", response.content().size());
         return ResponseEntity.ok(response);
     }
 
     @PostMapping
     public ResponseEntity<BookingDto> addBooking(@RequestBody @Valid BookingDto booking) {
-        log.info("POST /api/v1/bookings/ - Request to create booking, carId: {}, spotId: {}", booking.getCarId(), booking.getSpotId());
+        log.info("Request to create booking, carId: {}, spotId: {}", booking.getCarId(), booking.getSpotId());
         var response = bookingService.create(booking);
-        log.info("POST /api/v1/bookings/ - Created booking with id: {}", response.getId());
+        log.info("Created booking with id: {}", response.getId());
         return ResponseEntity.ok(response);
     }
 
     @PatchMapping("{id}/release")
     public ResponseEntity<Void> releaseBooking(@PathVariable Long id) {
-        log.info("PUT /api/v1/bookings/{}/release - Request to release booking with id: {}", id, id);
+        log.info("Request to release booking with id: {}",id);
         bookingService.release(id);
-        log.info("PUT /api/v1/bookings/{}/release - Released booking with id: {}", id, id);
-        return ResponseEntity.ok().build();
+        log.info("Released booking with id: {}", id);
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("{id}/pay")
     public ResponseEntity<Void> payBooking(@PathVariable Long id) {
-        log.info("PATCH /api/v1/bookings/{}/pay - Request to mark booking as paid, id: {}", id, id);
+        log.info("Request to mark booking as paid, id: {}", id);
         bookingService.pay(id);
-        log.info("PATCH /api/v1/bookings/{}/pay - Marked booking as paid, id: {}", id, id);
-        return ResponseEntity.ok().build();
+        log.info("Marked booking as paid, id: {}", id);
+        return ResponseEntity.noContent().build();
     }
 }
