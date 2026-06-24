@@ -118,6 +118,7 @@ public class CarServiceImpl implements CarService {
         log.debug("Updating car with id={}", id);
 
         var updatedCar = carDao.updateCar(carMapping.toCar(car), id);
+        updatedCar.setId(id);
 
         log.debug("Car with id={} updated successfully", id);
 

@@ -10,14 +10,19 @@ import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
+@Slf4j
 public class BookingDao {
 
     private final JdbcTemplate jdbcTemplate;
@@ -74,9 +79,35 @@ public class BookingDao {
                 new BeanPropertyRowMapper<>(BookingDetails.class)
         );
     }
+
+    public Optional<Booking> getActiveBookingByCarId(Long carId) {
+        return jdbcTemplate.query(
+                "SELECT * " +
+                "FROM bookings b " +
+                "WHERE b.car_id = ? AND b.active = true",
+                new BeanPropertyRowMapper<>(Booking.class), carId)
+                .stream().findFirst();
+    }
+
     public Booking createBooking(Booking booking) {
-        jdbcTemplate.update("INSERT INTO bookings (car_id, spot_id, paid, active, created_at) VALUES (?, ?, ?, ?, ?)",
-                booking.getCarId(), booking.getSpotId(), false, true, LocalDateTime.now());
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO bookings (car_id, spot_id, paid, active, created_at) VALUES (?, ?, ?, ?, ?)",
+                    PreparedStatement.RETURN_GENERATED_KEYS
+            );
+            ps.setLong(1, booking.getCarId());
+            ps.setLong(2, booking.getSpotId());
+            ps.setBoolean(3, false);
+            ps.setBoolean(4, true);
+            ps.setObject(5, LocalDateTime.now());
+            return ps;
+        }, keyHolder);
+
+        Number generatedId = (Number) keyHolder.getKeys().get("id");
+        booking.setId(generatedId.longValue());
+
         return booking;
     }
 

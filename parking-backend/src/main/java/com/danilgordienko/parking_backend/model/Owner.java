@@ -9,5 +9,5 @@ public class Owner {
     private Long id;
     private String fullName;
     private String phone;
-    private LocalDateTime created_at;
+    private LocalDateTime createdAt;
 }

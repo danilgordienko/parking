@@ -1,6 +1,7 @@
 package com.danilgordienko.parking_backend.service.impl;
 
 import com.danilgordienko.parking_backend.dao.BookingDao;
+import com.danilgordienko.parking_backend.exception.CarAlreadyHasSpotException;
 import com.danilgordienko.parking_backend.exception.ResourceNotFoundException;
 import com.danilgordienko.parking_backend.exception.SpotAlreadyOccupiedException;
 import com.danilgordienko.parking_backend.model.dto.BookingDetailsDto;
@@ -76,17 +77,20 @@ public class BookingServiceImpl implements BookingService {
 
         var spot = parkingSpotService.getById(booking.getSpotId());
 
+        if (bookingDao.getActiveBookingByCarId(booking.getCarId()).isPresent())
+            throw new CarAlreadyHasSpotException("Car with id " + booking.getCarId() + " has already spot");
+
         if (spot.isOccupied())
             throw new SpotAlreadyOccupiedException("Spot with id " + spot.getId() + " already occupied");
 
-        bookingDao.createBooking(bookingMapping.toBooking(booking));
+        var createdBooking = bookingDao.createBooking(bookingMapping.toBooking(booking));
 
         spot.setOccupied(true);
         parkingSpotService.update(spot, booking.getSpotId());
 
         log.debug("Booking created successfully for spotId={}", booking.getSpotId());
 
-        return booking;
+        return bookingMapping.toBookingDto(createdBooking);
     }
 
     /**

@@ -33,13 +33,14 @@ public class ParkingSpotController {
     }
 
     @GetMapping("status")
-    public ResponseEntity<PageResponse<ParkingSpotDto>> getSpotsWithStatus(
+    public ResponseEntity<PageResponse<ParkingSpotDto>> getSpotsWithOccupancyStatus(
+            @RequestParam boolean occupied,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        log.info("Request for spots with occupancy status");
-        var response = spotService.getAllWithStatus(page, size);
-        log.info("Got spots with status, count: {}", response.content().size());
+        log.info("Request for spots with occupancy status {}", occupied);
+        var response = spotService.getAllWithStatus(occupied, page, size);
+        log.info("Got spots with occupancy status {}, count: {}", occupied, response.content().size());
         return ResponseEntity.ok(response);
     }
 

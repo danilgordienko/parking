@@ -9,5 +9,5 @@ public class ParkingSpot {
     private Long id;
     private String number;
     private boolean occupied;
-    private LocalDateTime created_at;
+    private LocalDateTime createdAt;
 }

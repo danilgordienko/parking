@@ -4,8 +4,11 @@ import com.danilgordienko.parking_backend.model.Owner;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.sql.PreparedStatement;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -42,8 +45,24 @@ public class OwnerDao {
     }
 
     public Owner createOwner(Owner owner) {
-        jdbcTemplate.update("INSERT INTO owners (full_name, phone, created_at) VALUES (?, ?, ?)",
-                owner.getFullName(), owner.getPhone(), LocalDateTime.now());
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        LocalDateTime createdAt = LocalDateTime.now();
+
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO owners (full_name, phone, created_at) VALUES (?, ?, ?)",
+                    PreparedStatement.RETURN_GENERATED_KEYS
+            );
+            ps.setString(1, owner.getFullName());
+            ps.setString(2, owner.getPhone());
+            ps.setObject(3, createdAt);
+            return ps;
+        }, keyHolder);
+
+        Number generatedId = (Number) keyHolder.getKeys().get("id");
+        owner.setId(generatedId.longValue());
+        owner.setCreatedAt(createdAt);
+
         return owner;
     }
 

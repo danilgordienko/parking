@@ -7,7 +7,7 @@ import com.danilgordienko.parking_backend.model.dto.ParkingSpotsDto;
 public interface ParkingSpotService {
     PageResponse<ParkingSpotDto> getAll(int page, int size);
 
-    PageResponse<ParkingSpotDto> getAllWithStatus(int page, int size);
+    PageResponse<ParkingSpotDto> getAllWithStatus(boolean isOccupied, int page, int size);
 
     ParkingSpotDto getById(Long id);
 

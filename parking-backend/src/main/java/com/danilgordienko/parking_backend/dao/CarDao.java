@@ -6,8 +6,11 @@ import com.danilgordienko.parking_backend.model.dto.CarWithOwnerNameDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.sql.PreparedStatement;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -57,8 +60,25 @@ public class CarDao {
     }
 
     public Car createCar(Car car) {
-        jdbcTemplate.update("INSERT INTO cars (number, brand, owner_id, created_at) VALUES (?, ?, ?, ?)",
-                car.getNumber(), car.getBrand(), car.getOwnerId(), LocalDateTime.now());
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        LocalDateTime createdAt = LocalDateTime.now();
+
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO cars (number, brand, owner_id, created_at) VALUES (?, ?, ?, ?)",
+                    PreparedStatement.RETURN_GENERATED_KEYS
+            );
+            ps.setString(1, car.getNumber());
+            ps.setString(2, car.getBrand());
+            ps.setLong(3, car.getOwnerId());
+            ps.setObject(4, createdAt);
+            return ps;
+        }, keyHolder);
+
+        Number generatedId = (Number) keyHolder.getKeys().get("id");
+        car.setId(generatedId.longValue());
+        car.setCreatedAt(createdAt);
+
         return car;
     }
 

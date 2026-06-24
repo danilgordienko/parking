@@ -10,5 +10,5 @@ public class Car {
     private String number;
     private String brand;
     private Long ownerId;
-    private LocalDateTime created_at;
+    private LocalDateTime createdAt;
 }

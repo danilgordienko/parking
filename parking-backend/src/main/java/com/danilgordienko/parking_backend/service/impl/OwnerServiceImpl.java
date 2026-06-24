@@ -84,11 +84,11 @@ public class OwnerServiceImpl implements OwnerService {
     public OwnerDto create(OwnerDto owner) {
         log.debug("Creating owner with name: {}", owner.getFullName());
 
-        ownerDao.createOwner(ownerMapping.toOwner(owner));
+        var createdOwner = ownerDao.createOwner(ownerMapping.toOwner(owner));
 
         log.debug("Owner with name: {} created successfully", owner.getFullName());
 
-        return owner;
+        return ownerMapping.toOwnerDto(createdOwner);
     }
 
     /**
@@ -103,6 +103,7 @@ public class OwnerServiceImpl implements OwnerService {
         log.debug("Updating owner with id={}", id);
 
         ownerDao.updateOwner(ownerMapping.toOwner(owner), id);
+        owner.setId(id);
 
         log.debug("Owner with id={} updated successfully", id);
 

@@ -40,14 +40,20 @@ public class ParkingSpotServiceImpl implements ParkingSpotService {
     }
 
     /**
-     * Получает список парковочных мест с информацией об их статусе.
+     * Получает список парковочных мест с определенным статусом.
      *
      * @return список парковочных мест со статусом
      */
     @Override
-    public PageResponse<ParkingSpotDto> getAllWithStatus(int page, int size) {
-        log.debug("Getting all parking spots with status");
-        return null;
+    public PageResponse<ParkingSpotDto> getAllWithStatus(boolean isOccupied, int page, int size) {
+        log.debug("Getting all parking spots with status={}", isOccupied);
+
+        var spots = parkingSpotDao.getAllParkingSpotsWithStatus(isOccupied, page, size);
+        long total = parkingSpotDao.countParkingSpotsWithStatus(isOccupied);
+
+        log.debug("Retrieved {} parking spots", spots.size());
+
+        return new PageResponse<>(parkingSpotMapping.toParkingSpotList(spots), total, page, size);
     }
 
     /**
@@ -79,12 +85,12 @@ public class ParkingSpotServiceImpl implements ParkingSpotService {
     public ParkingSpotDto create(ParkingSpotDto spot) {
         log.debug("Creating parking spot: {}", spot);
 
-        parkingSpotDao.createParkingSpot(
+        var createdSpot = parkingSpotDao.createParkingSpot(
                 parkingSpotMapping.toParkingSpot(spot));
 
         log.debug("Parking spot {} created successfully", spot);
 
-        return spot;
+        return parkingSpotMapping.toParkingSpotDto(createdSpot);
     }
 
     /**
@@ -100,6 +106,7 @@ public class ParkingSpotServiceImpl implements ParkingSpotService {
 
         parkingSpotDao.updateParkingSpot(
                 parkingSpotMapping.toParkingSpot(spot), id);
+        spot.setId(id);
 
         log.debug("Parking spot with id={} updated successfully", id);
 
