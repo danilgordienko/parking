@@ -16,8 +16,16 @@ public class OwnerDao {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public List<Owner> getAllOwners() {
-        return jdbcTemplate.query("SELECT * FROM owners", new BeanPropertyRowMapper<>(Owner.class));
+    public List<Owner> getAllOwners(int page, int size) {
+        int offset = page * size;
+        return jdbcTemplate.query(
+                "SELECT * FROM owners ORDER BY id LIMIT ? OFFSET ?",
+                new BeanPropertyRowMapper<>(Owner.class),
+                size, offset);
+    }
+
+    public long countOwners() {
+        return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM owners", Long.class);
     }
 
     public Optional<Owner> getOwnerById(Long id) {

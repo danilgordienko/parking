@@ -4,6 +4,8 @@ import com.danilgordienko.parking_backend.dao.OwnerDao;
 import com.danilgordienko.parking_backend.exception.ResourceNotFoundException;
 import com.danilgordienko.parking_backend.model.dto.OwnerDto;
 import com.danilgordienko.parking_backend.model.dto.OwnersDto;
+import com.danilgordienko.parking_backend.model.dto.PageResponse;
+import com.danilgordienko.parking_backend.model.dto.ParkingSpotDto;
 import com.danilgordienko.parking_backend.model.mapping.OwnerMapping;
 import com.danilgordienko.parking_backend.service.OwnerService;
 import lombok.RequiredArgsConstructor;
@@ -24,15 +26,15 @@ public class OwnerServiceImpl implements OwnerService {
      * @return список владельцев
      */
     @Override
-    public OwnersDto getAll() {
-        log.debug("Getting all owners");
+    public PageResponse<OwnerDto> getAll(int page, int size) {
+        log.debug("Getting owners, page={}, size={}", page, size);
 
-        var owners = ownerDao.getAllOwners();
-        var result = ownerMapping.toOwnersDto(owners);
+        var owners = ownerDao.getAllOwners(page, size);
+        long total = ownerDao.countOwners();
 
-        log.debug("Retrieved {} owners", owners.size());
+        log.debug("Retrieved {} owners (total: {})", owners.size(), total);
 
-        return result;
+        return new PageResponse<>(ownerMapping.toOwnerDtoList(owners), total, page, size);
     }
 
     /**

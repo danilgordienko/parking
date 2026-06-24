@@ -1,8 +1,6 @@
 package com.danilgordienko.parking_backend.controller;
 
-import com.danilgordienko.parking_backend.model.dto.CarDto;
-import com.danilgordienko.parking_backend.model.dto.CarWithOwnerNameDto;
-import com.danilgordienko.parking_backend.model.dto.CarsDto;
+import com.danilgordienko.parking_backend.model.dto.*;
 import com.danilgordienko.parking_backend.service.CarService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,10 +17,13 @@ public class CarController {
     private final CarService carService;
 
     @GetMapping
-    public ResponseEntity<CarsDto> getCars() {
+    public ResponseEntity<PageResponse<CarWithOwnerNameDto>> getCars(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
         log.info("GET /api/v1/cars/ - Request for cars");
-        var response = carService.getCars();
-        log.info("GET /api/v1/cars/ - Get car, count: {}", response.getCars().size());
+        var response = carService.getCars(page, size);
+        log.info("GET /api/v1/cars/ - Get car, count: {}", response.content().size());
         return ResponseEntity.ok(response);
     }
 

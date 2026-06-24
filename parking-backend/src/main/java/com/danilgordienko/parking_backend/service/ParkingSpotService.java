@@ -1,12 +1,13 @@
 package com.danilgordienko.parking_backend.service;
 
+import com.danilgordienko.parking_backend.model.dto.PageResponse;
 import com.danilgordienko.parking_backend.model.dto.ParkingSpotDto;
 import com.danilgordienko.parking_backend.model.dto.ParkingSpotsDto;
 
 public interface ParkingSpotService {
-    ParkingSpotsDto getAll();
+    PageResponse<ParkingSpotDto> getAll(int page, int size);
 
-    ParkingSpotsDto getAllWithStatus();
+    PageResponse<ParkingSpotDto> getAllWithStatus(int page, int size);
 
     ParkingSpotDto getById(Long id);
 

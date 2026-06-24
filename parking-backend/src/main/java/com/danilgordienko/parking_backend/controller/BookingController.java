@@ -1,7 +1,9 @@
 package com.danilgordienko.parking_backend.controller;
 
+import com.danilgordienko.parking_backend.model.dto.BookingDetailsDto;
 import com.danilgordienko.parking_backend.model.dto.BookingDto;
 import com.danilgordienko.parking_backend.model.dto.BookingsDto;
+import com.danilgordienko.parking_backend.model.dto.PageResponse;
 import com.danilgordienko.parking_backend.service.BookingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,21 +21,26 @@ public class BookingController {
     private final BookingService bookingService;
 
     @GetMapping
-    public ResponseEntity<BookingsDto> getBookings() {
+    public ResponseEntity<PageResponse<BookingDetailsDto>> getBookings(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
         log.info("GET /api/v1/bookings/ - Request for bookings");
-        var response = bookingService.getAll();
-        log.info("GET /api/v1/bookings/ - Got bookings, count: {}", response.getBookings().size());
+        var response = bookingService.getAll(page, size);
+        log.info("GET /api/v1/bookings/ - Got bookings, count: {}", response.content().size());
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("search")
-    public ResponseEntity<BookingsDto> getBookingsWithQuery(
+    public ResponseEntity<PageResponse<BookingDetailsDto>> getBookingsWithQuery(
             @RequestParam(required = false) String number,
-            @RequestParam(required = false) String name
+            @RequestParam(required = false) String name,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
         log.info("GET /api/v1/bookings/ - Request for bookings, number: {}, name: {} ", number, name );
-        var response = bookingService.getBookingWithQuery(number, name );
-        log.info("GET /api/v1/bookings/ - Got bookings, count: {}", response.getBookings().size());
+        var response = bookingService.getBookingWithQuery(number, name, page, size );
+        log.info("GET /api/v1/bookings/ - Got bookings, count: {}", response.content().size());
         return ResponseEntity.ok(response);
     }
 

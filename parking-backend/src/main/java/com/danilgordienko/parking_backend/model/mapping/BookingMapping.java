@@ -1,6 +1,7 @@
 package com.danilgordienko.parking_backend.model.mapping;
 
 import com.danilgordienko.parking_backend.model.Booking;
+import com.danilgordienko.parking_backend.model.BookingDetails;
 import com.danilgordienko.parking_backend.model.dto.BookingDetailsDto;
 import com.danilgordienko.parking_backend.model.dto.BookingDto;
 import com.danilgordienko.parking_backend.model.dto.BookingsDto;
@@ -13,6 +14,7 @@ import java.util.List;
 public interface BookingMapping {
 
     BookingDto toBookingDto(Booking booking);
+    List<BookingDetailsDto> toBookingDetailsDtoList(List<BookingDetails> booking);
 
     Booking toBooking(BookingDto dto);
 

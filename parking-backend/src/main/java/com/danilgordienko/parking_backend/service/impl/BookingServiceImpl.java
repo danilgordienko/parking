@@ -3,8 +3,10 @@ package com.danilgordienko.parking_backend.service.impl;
 import com.danilgordienko.parking_backend.dao.BookingDao;
 import com.danilgordienko.parking_backend.exception.ResourceNotFoundException;
 import com.danilgordienko.parking_backend.exception.SpotAlreadyOccupiedException;
+import com.danilgordienko.parking_backend.model.dto.BookingDetailsDto;
 import com.danilgordienko.parking_backend.model.dto.BookingDto;
 import com.danilgordienko.parking_backend.model.dto.BookingsDto;
+import com.danilgordienko.parking_backend.model.dto.PageResponse;
 import com.danilgordienko.parking_backend.model.mapping.BookingMapping;
 import com.danilgordienko.parking_backend.service.BookingService;
 import com.danilgordienko.parking_backend.service.ParkingSpotService;
@@ -29,15 +31,15 @@ public class BookingServiceImpl implements BookingService {
      * @return список бронирований
      */
     @Override
-    public BookingsDto getAll() {
+    public PageResponse<BookingDetailsDto> getAll(int page, int size) {
         log.debug("Getting all bookings");
 
-        var bookings = bookingDao.getAllBookings();
-        var result = bookingMapping.toBookingsDto(bookings);
+        var bookings = bookingDao.getAllBookings(page, size);
+        long total = bookingDao.countBookings();
 
         log.debug("Retrieved {} bookings", bookings.size());
 
-        return result;
+        return new PageResponse<>(bookingMapping.toBookingDetailsDtoList(bookings), total, page, size);
     }
 
     /**
@@ -48,15 +50,16 @@ public class BookingServiceImpl implements BookingService {
      * @return найденное бронирование
      */
     @Override
-    public BookingsDto getBookingWithQuery(String number, String name) {
+    public PageResponse<BookingDetailsDto> getBookingWithQuery(String number, String name, int page, int size) {
         log.debug("Getting booking with number={}, ownerName={}", number, name);
 
-        var bookings = bookingDao.getBookingWithQuery(number, name);
-        var result = bookingMapping.toBookingsDto(bookings);
+        var bookings = bookingDao.getBookingWithQuery(number, name, page, size);
+        long total = bookingDao.countBookings();
+
 
         log.debug("Retrieved {} bookings with number={}, ownerName={}", bookings.size(), number, name);
 
-        return result;
+        return new PageResponse<>(bookingMapping.toBookingDetailsDtoList(bookings), total, page, size);
     }
 
     /**

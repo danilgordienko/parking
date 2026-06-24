@@ -1,6 +1,7 @@
 package com.danilgordienko.parking_backend.dao;
 
 import com.danilgordienko.parking_backend.model.Car;
+import com.danilgordienko.parking_backend.model.CarWithOwner;
 import com.danilgordienko.parking_backend.model.dto.CarWithOwnerNameDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
@@ -21,11 +22,21 @@ public class CarDao {
         return jdbcTemplate.query("SELECT * FROM cars", new BeanPropertyRowMapper<>(Car.class));
     }
 
-    public List<CarWithOwnerNameDto> getAllCarsWithOwners() {
+    public List<CarWithOwner> getAllCarsWithOwners(int page, int size) {
+        int offset = page * size;
         return jdbcTemplate.query(
-                "SELECT c.id, o.full_name AS owner, c.number, c.brand FROM cars c JOIN owners o ON c.owner_id = o.id",
-                new BeanPropertyRowMapper<>(CarWithOwnerNameDto.class)
+                "SELECT c.id, o.full_name AS owner, c.number, c.brand " +
+                        "FROM cars c " +
+                        "JOIN owners o ON c.owner_id = o.id " +
+                        "ORDER BY id " +
+                        "LIMIT ? OFFSET ?",
+                new BeanPropertyRowMapper<>(CarWithOwner.class),
+                size, offset
         );
+    }
+
+    public long countCars() {
+        return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM cars", Long.class);
     }
 
     public Optional<CarWithOwnerNameDto> getCarByNumber(String number) {

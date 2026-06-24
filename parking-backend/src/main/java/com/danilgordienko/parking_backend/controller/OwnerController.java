@@ -2,6 +2,7 @@ package com.danilgordienko.parking_backend.controller;
 
 import com.danilgordienko.parking_backend.model.dto.OwnerDto;
 import com.danilgordienko.parking_backend.model.dto.OwnersDto;
+import com.danilgordienko.parking_backend.model.dto.PageResponse;
 import com.danilgordienko.parking_backend.service.OwnerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,10 +21,13 @@ public class OwnerController {
     private final OwnerService ownerService;
 
     @GetMapping
-    public ResponseEntity<OwnersDto> getOwners() {
+    public ResponseEntity<PageResponse<OwnerDto>> getOwners(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
         log.info("GET /api/v1/owners/ - Request for owners");
-        var response = ownerService.getAll();
-        log.info("GET /api/v1/owners/ - Got owners, count: {}", response.getOwners().size());
+        var response = ownerService.getAll(page, size);
+        log.info("GET /api/v1/owners/ - Got owners, count: {}", response.content().size());
         return ResponseEntity.ok(response);
     }
 

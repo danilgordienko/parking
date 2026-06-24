@@ -1,6 +1,7 @@
 package com.danilgordienko.parking_backend.model.mapping;
 
 import com.danilgordienko.parking_backend.model.Car;
+import com.danilgordienko.parking_backend.model.CarWithOwner;
 import com.danilgordienko.parking_backend.model.dto.CarDto;
 import com.danilgordienko.parking_backend.model.dto.CarWithOwnerNameDto;
 import com.danilgordienko.parking_backend.model.dto.CarsDto;
@@ -13,6 +14,7 @@ import java.util.List;
 public interface CarMapping {
 
     CarDto toCarDto(Car car);
+    List<CarWithOwnerNameDto> toCarDtoList(List<CarWithOwner> car);
 
     Car toCar(CarDto carDto);
 

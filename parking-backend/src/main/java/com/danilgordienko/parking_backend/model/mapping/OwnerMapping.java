@@ -12,6 +12,7 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface OwnerMapping {
     OwnerDto toOwnerDto(Owner owner);
+    List<OwnerDto> toOwnerDtoList(List<Owner> owners);
     Owner toOwner(OwnerDto dto);
 
     default OwnersDto toOwnersDto(List<Owner> owners) {

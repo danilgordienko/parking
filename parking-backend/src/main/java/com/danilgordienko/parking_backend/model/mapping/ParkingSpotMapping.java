@@ -15,6 +15,8 @@ public interface ParkingSpotMapping {
 
     ParkingSpotDto toParkingSpotDto(ParkingSpot parkingSpot);
 
+    List<ParkingSpotDto> toParkingSpotList(List<ParkingSpot> parkingSpot);
+
     ParkingSpot toParkingSpot(ParkingSpotDto parkingSpotDto);
 
     default ParkingSpotsDto toParkingSpotsDto(List<ParkingSpot> spots) {

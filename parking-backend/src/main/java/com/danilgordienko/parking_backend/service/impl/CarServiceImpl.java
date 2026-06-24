@@ -5,6 +5,7 @@ import com.danilgordienko.parking_backend.exception.ResourceNotFoundException;
 import com.danilgordienko.parking_backend.model.dto.CarDto;
 import com.danilgordienko.parking_backend.model.dto.CarWithOwnerNameDto;
 import com.danilgordienko.parking_backend.model.dto.CarsDto;
+import com.danilgordienko.parking_backend.model.dto.PageResponse;
 import com.danilgordienko.parking_backend.model.mapping.CarMapping;
 import com.danilgordienko.parking_backend.service.CarService;
 import lombok.RequiredArgsConstructor;
@@ -25,15 +26,15 @@ public class CarServiceImpl implements CarService {
      * @return список автомобилей
      */
     @Override
-    public CarsDto getCars() {
+    public PageResponse<CarWithOwnerNameDto> getCars(int page, int size) {
         log.debug("Getting all cars");
 
-        var cars = carDao.getAllCarsWithOwners();
-        var result = carMapping.toCarsDto(cars);
+        var cars = carDao.getAllCarsWithOwners(page, size);
+        long total = carDao.countCars();
 
         log.debug("Retrieved {} cars", cars.size());
 
-        return result;
+        return new PageResponse<>(carMapping.toCarDtoList(cars), total, page, size);
     }
 
     /**

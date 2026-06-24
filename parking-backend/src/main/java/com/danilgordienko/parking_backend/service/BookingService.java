@@ -1,12 +1,14 @@
 package com.danilgordienko.parking_backend.service;
 
+import com.danilgordienko.parking_backend.model.dto.BookingDetailsDto;
 import com.danilgordienko.parking_backend.model.dto.BookingDto;
 import com.danilgordienko.parking_backend.model.dto.BookingsDto;
+import com.danilgordienko.parking_backend.model.dto.PageResponse;
 
 public interface BookingService {
-    BookingsDto getAll();
+    PageResponse<BookingDetailsDto> getAll(int page, int size);
 
-    BookingsDto getBookingWithQuery(String plate, String name );
+    PageResponse<BookingDetailsDto> getBookingWithQuery(String plate, String name, int page, int size );
 
     BookingDto create(BookingDto booking);
 

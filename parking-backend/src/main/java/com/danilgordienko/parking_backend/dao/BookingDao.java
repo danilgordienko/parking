@@ -1,6 +1,7 @@
 package com.danilgordienko.parking_backend.dao;
 
 import com.danilgordienko.parking_backend.model.Booking;
+import com.danilgordienko.parking_backend.model.BookingDetails;
 import com.danilgordienko.parking_backend.model.Car;
 import com.danilgordienko.parking_backend.model.dto.BookingDetailsDto;
 import lombok.RequiredArgsConstructor;
@@ -22,16 +23,24 @@ public class BookingDao {
     private final JdbcTemplate jdbcTemplate;
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
-    public List<BookingDetailsDto> getAllBookings() {
+    public List<BookingDetails> getAllBookings(int page, int size) {
+        int offset = page * size;
         return jdbcTemplate.query(
                     "SELECT b.*, ps.spot_number AS spot, c.number AS car " +
                         "FROM bookings b " +
                         "JOIN parking_spots ps ON b.spot_id = ps.id " +
-                        "JOIN cars c ON b.car_id = c.id",
-                new BeanPropertyRowMapper<>(BookingDetailsDto.class));
+                        "JOIN cars c ON b.car_id = c.id " +
+                        "LIMIT ? OFFSET ?",
+                new BeanPropertyRowMapper<>(BookingDetails.class),
+                size, offset
+        );
     }
 
-    public List<BookingDetailsDto> getBookingWithQuery(String number, String name) {
+    public long countBookings() {
+        return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM bookings", Long.class);
+    }
+
+    public List<BookingDetails> getBookingWithQuery(String number, String name, int page, int size) {
         StringBuilder sql = new StringBuilder("""
         SELECT b.*, c.number AS car, o.full_name, ps.spot_number AS spot
         FROM bookings b
@@ -53,10 +62,16 @@ public class BookingDao {
             params.addValue("name", name);
         }
 
+        int offset = page * size;
+
+        sql.append(" LIMIT :size OFFSET :offset");
+        params.addValue("size", size);
+        params.addValue("offset", offset);
+
         return namedParameterJdbcTemplate.query(
                 sql.toString(),
                 params,
-                new BeanPropertyRowMapper<>(BookingDetailsDto.class)
+                new BeanPropertyRowMapper<>(BookingDetails.class)
         );
     }
     public Booking createBooking(Booking booking) {

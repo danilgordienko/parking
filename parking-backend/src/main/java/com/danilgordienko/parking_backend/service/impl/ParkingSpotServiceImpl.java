@@ -2,6 +2,8 @@ package com.danilgordienko.parking_backend.service.impl;
 
 import com.danilgordienko.parking_backend.dao.ParkingSpotDao;
 import com.danilgordienko.parking_backend.exception.ResourceNotFoundException;
+import com.danilgordienko.parking_backend.model.ParkingSpot;
+import com.danilgordienko.parking_backend.model.dto.PageResponse;
 import com.danilgordienko.parking_backend.model.dto.ParkingSpotDto;
 import com.danilgordienko.parking_backend.model.dto.ParkingSpotsDto;
 import com.danilgordienko.parking_backend.model.mapping.ParkingSpotMapping;
@@ -9,6 +11,8 @@ import com.danilgordienko.parking_backend.service.ParkingSpotService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -24,15 +28,15 @@ public class ParkingSpotServiceImpl implements ParkingSpotService {
      * @return список парковочных мест
      */
     @Override
-    public ParkingSpotsDto getAll() {
+    public PageResponse<ParkingSpotDto> getAll(int page, int size) {
         log.debug("Getting all parking spots");
 
-        var spots = parkingSpotDao.getAllParkingSpots();
-        var result = parkingSpotMapping.toParkingSpotsDto(spots);
+        var spots = parkingSpotDao.getAllParkingSpots(page, size);
+        long total = parkingSpotDao.countParkingSpots();
 
         log.debug("Retrieved {} parking spots", spots.size());
 
-        return result;
+        return new PageResponse<>(parkingSpotMapping.toParkingSpotList(spots), total, page, size);
     }
 
     /**
@@ -41,7 +45,7 @@ public class ParkingSpotServiceImpl implements ParkingSpotService {
      * @return список парковочных мест со статусом
      */
     @Override
-    public ParkingSpotsDto getAllWithStatus() {
+    public PageResponse<ParkingSpotDto> getAllWithStatus(int page, int size) {
         log.debug("Getting all parking spots with status");
         return null;
     }
