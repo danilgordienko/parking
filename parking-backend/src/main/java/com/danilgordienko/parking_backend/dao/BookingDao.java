@@ -111,6 +111,10 @@ public class BookingDao {
         return booking;
     }
 
+    public Boolean getBookingPaymentStatus(Long id) {
+        return jdbcTemplate.queryForObject("SELECT b.paid FROM bookings b WHERE b.id = ?", Boolean.class, id);
+    }
+
     public void releaseBooking(Long id) {
         jdbcTemplate.update(
                 "UPDATE bookings SET active = ? WHERE id = ?",

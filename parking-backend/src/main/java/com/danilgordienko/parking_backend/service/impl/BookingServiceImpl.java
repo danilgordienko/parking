@@ -1,13 +1,12 @@
 package com.danilgordienko.parking_backend.service.impl;
 
 import com.danilgordienko.parking_backend.dao.BookingDao;
+import com.danilgordienko.parking_backend.exception.BookingNotPaidException;
 import com.danilgordienko.parking_backend.exception.CarAlreadyHasSpotException;
 import com.danilgordienko.parking_backend.exception.ResourceNotFoundException;
 import com.danilgordienko.parking_backend.exception.SpotAlreadyOccupiedException;
-import com.danilgordienko.parking_backend.model.dto.BookingDetailsDto;
-import com.danilgordienko.parking_backend.model.dto.BookingDto;
-import com.danilgordienko.parking_backend.model.dto.BookingsDto;
-import com.danilgordienko.parking_backend.model.dto.PageResponse;
+import com.danilgordienko.parking_backend.model.ParkingSpot;
+import com.danilgordienko.parking_backend.model.dto.*;
 import com.danilgordienko.parking_backend.model.mapping.BookingMapping;
 import com.danilgordienko.parking_backend.service.BookingService;
 import com.danilgordienko.parking_backend.service.ParkingSpotService;
@@ -77,11 +76,7 @@ public class BookingServiceImpl implements BookingService {
 
         var spot = parkingSpotService.getById(booking.getSpotId());
 
-        if (bookingDao.getActiveBookingByCarId(booking.getCarId()).isPresent())
-            throw new CarAlreadyHasSpotException("Car with id " + booking.getCarId() + " has already spot");
-
-        if (spot.isOccupied())
-            throw new SpotAlreadyOccupiedException("Spot with id " + spot.getId() + " already occupied");
+        validate(booking, spot);
 
         var createdBooking = bookingDao.createBooking(bookingMapping.toBooking(booking));
 
@@ -91,6 +86,18 @@ public class BookingServiceImpl implements BookingService {
         log.debug("Booking created successfully for spotId={}", booking.getSpotId());
 
         return bookingMapping.toBookingDto(createdBooking);
+    }
+
+    private void validate(BookingDto booking, ParkingSpotDto spot) {
+        if (booking.getEndTime() != null &&
+                booking.getEndTime().isBefore(booking.getStartTime())) {
+            throw new IllegalArgumentException("End time must be after start time");
+        }
+        if (bookingDao.getActiveBookingByCarId(booking.getCarId()).isPresent())
+            throw new CarAlreadyHasSpotException("Car with id " + booking.getCarId() + " has already spot");
+
+        if (spot.isOccupied())
+            throw new SpotAlreadyOccupiedException("Spot with id " + spot.getId() + " already occupied");
     }
 
     /**
@@ -107,6 +114,10 @@ public class BookingServiceImpl implements BookingService {
         try {
             var spotId = bookingDao.getSpotId(id);
             var spot = parkingSpotService.getById(spotId);
+
+            if (!bookingDao.getBookingPaymentStatus(id))
+                throw new BookingNotPaidException("Booking with id " + id + " is not paid");
+
             bookingDao.releaseBooking(id);
 
             spot.setOccupied(false);

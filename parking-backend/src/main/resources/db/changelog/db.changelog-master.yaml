@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/001-init.sql
   - include:
       file: db/changelog/011-delete-booking-starttime-and-endtime.sql
+  - include:
+      file: db/changelog/2026-06-25-10-20-30-remove_cascade_constraints.sql

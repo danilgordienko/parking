@@ -12,5 +12,7 @@ public class Booking {
     private Long spotId;
     private boolean paid;
     private boolean active;
+    private LocalDateTime startTime;
+    private LocalDateTime endTime;
     private LocalDateTime createdAt;
 }
