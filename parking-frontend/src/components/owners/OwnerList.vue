@@ -3,9 +3,10 @@ import { ref, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useOwnerStore } from '@/stores/ownerStore'
 import OwnerForm from '@/components/owners/OwnerForm.vue'
+import Pagination from '@/components/common/Pagination.vue'
 
 const store = useOwnerStore()
-const { owners, loading, error } = storeToRefs(store)
+const { owners, loading, error, page, totalPages } = storeToRefs(store)
 
 const dialogVisible = ref(false)
 const selectedOwner = ref(null)
@@ -47,6 +48,10 @@ const handleSave = async (ownerData) => {
   }
   dialogVisible.value = false
 }
+
+const changePage = (newPage) => {
+  store.changePage(newPage)
+}
 </script>
 
 <template>
@@ -64,6 +69,7 @@ const handleSave = async (ownerData) => {
 
     <div v-if="loading" class="loading">Загрузка...</div>
     <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-else-if="owners.length === 0" class="empty">Нет данных</div>
     <table v-else class="data-table">
       <thead>
         <tr>
@@ -89,6 +95,8 @@ const handleSave = async (ownerData) => {
         </tr>
       </tbody>
     </table>
+
+    <Pagination :current-page="page" :total-pages="totalPages" @page-change="changePage" />
 
     <OwnerForm v-model:visible="dialogVisible" :owner="selectedOwner" @save="handleSave" />
   </div>
@@ -160,7 +168,12 @@ const handleSave = async (ownerData) => {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 1.125rem;
+  font-size: 0.875rem;
+  color: #3b82f6;
+}
+
+.btn-icon:hover {
+  text-decoration: underline;
 }
 
 .btn-danger {
@@ -177,12 +190,17 @@ const handleSave = async (ownerData) => {
 }
 
 .loading,
-.error {
+.error,
+.empty {
   text-align: center;
   padding: 2rem;
 }
 
 .error {
   color: #ef4444;
+}
+
+.empty {
+  color: #9ca3af;
 }
 </style>

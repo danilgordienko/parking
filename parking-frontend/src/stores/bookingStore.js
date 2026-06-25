@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { bookingApi } from '@/api/bookingApi'
 
 export const useBookingStore = defineStore('bookings', () => {
@@ -7,12 +7,37 @@ export const useBookingStore = defineStore('bookings', () => {
   const loading = ref(false)
   const error = ref(null)
 
-  const fetchBookings = async () => {
+  const page = ref(0)
+  const size = ref(7)
+  const totalElements = ref(0)
+
+  const totalPages = computed(() => {
+    if (totalElements.value === 0) return 0
+    return Math.ceil(totalElements.value / size.value)
+  })
+
+  const fetchBookings = async (newPage = page.value) => {
     loading.value = true
     error.value = null
     try {
-      const response = await bookingApi.getAll()
-      bookings.value = response.data.bookings || []
+      const response = await bookingApi.getAll(newPage, size.value)
+
+      if (response.data?.content) {
+        bookings.value = response.data.content || []
+        totalElements.value = response.data.totalElements || 0
+        page.value = newPage
+      } else if (Array.isArray(response.data)) {
+        bookings.value = response.data
+        totalElements.value = response.data.length
+        page.value = 0
+      } else if (response.data?.bookings) {
+        bookings.value = response.data.bookings || []
+        totalElements.value = bookings.value.length
+        page.value = 0
+      } else {
+        bookings.value = []
+        totalElements.value = 0
+      }
     } catch (err) {
       error.value = 'Ошибка загрузки бронирований'
       console.error(err)
@@ -21,19 +46,32 @@ export const useBookingStore = defineStore('bookings', () => {
     }
   }
 
-  const searchBookings = async (number, name) => {
+  const searchBookings = async (number, name, newPage = 0) => {
     loading.value = true
     error.value = null
     try {
-      const params = {}
+      const params = { page: newPage, size: size.value }
       if (number) params.number = number
       if (name) params.name = name
 
       const response = await bookingApi.search(params)
-      bookings.value = response.data.bookings || []
+
+      if (response.data?.content) {
+        bookings.value = response.data.content || []
+        totalElements.value = response.data.totalElements || 0
+        page.value = newPage
+      } else if (response.data?.bookings) {
+        bookings.value = response.data.bookings || []
+        totalElements.value = bookings.value.length
+        page.value = 0
+      } else {
+        bookings.value = []
+        totalElements.value = 0
+      }
     } catch (err) {
       if (err.response?.status === 404) {
         bookings.value = []
+        totalElements.value = 0
       } else {
         error.value = 'Ошибка поиска'
       }
@@ -64,7 +102,7 @@ export const useBookingStore = defineStore('bookings', () => {
       await bookingApi.release(id)
       await fetchBookings()
     } catch (err) {
-      error.value = 'Ошибка освобождения места'
+      alert('Ошибка освобождения места')
       throw err
     } finally {
       loading.value = false
@@ -85,14 +123,25 @@ export const useBookingStore = defineStore('bookings', () => {
     }
   }
 
+  const changePage = (newPage) => {
+    if (newPage >= 0 && newPage < totalPages.value) {
+      fetchBookings(newPage)
+    }
+  }
+
   return {
     bookings,
     loading,
     error,
+    page,
+    size,
+    totalElements,
+    totalPages,
     fetchBookings,
     searchBookings,
     createBooking,
     releaseBooking,
     payBooking,
+    changePage,
   }
 })

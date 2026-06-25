@@ -3,9 +3,10 @@ import { ref, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBookingStore } from '@/stores/bookingStore'
 import BookingForm from './BookingForm.vue'
+import Pagination from '@/components/common/Pagination.vue'
 
 const bookingStore = useBookingStore()
-const { bookings, loading, error } = storeToRefs(bookingStore)
+const { bookings, loading, error, page, totalPages, totalElements } = storeToRefs(bookingStore)
 
 const showCreateDialog = ref(false)
 const searchNumber = ref('')
@@ -45,6 +46,10 @@ const handleRelease = async (id) => {
     await bookingStore.releaseBooking(id)
   }
 }
+
+const changePage = (newPage) => {
+  bookingStore.changePage(newPage)
+}
 </script>
 
 <template>
@@ -72,7 +77,7 @@ const handleRelease = async (id) => {
 
     <div v-if="loading" class="loading">Загрузка...</div>
     <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else-if="bookings.length === 0" class="empty">Нет активных бронирований</div>
+    <div v-else-if="bookings.length === 0" class="empty">Нет бронирований</div>
     <div v-else class="bookings-cards">
       <div v-for="booking in bookings" :key="booking.id" class="booking-card">
         <div class="booking-card__content">
@@ -88,6 +93,18 @@ const handleRelease = async (id) => {
             <div class="info-row">
               <span class="label">Место:</span>
               <span class="value">{{ booking.spot ? `Место ${booking.spot}` : 'Не указано' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">Начало:</span>
+              <span class="value">{{
+                booking.startTime ? new Date(booking.startTime).toLocaleString() : '-'
+              }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">Конец:</span>
+              <span class="value">{{
+                booking.endTime ? new Date(booking.endTime).toLocaleString() : '-'
+              }}</span>
             </div>
             <div class="info-row">
               <span class="label">Статус:</span>
@@ -122,6 +139,13 @@ const handleRelease = async (id) => {
         </div>
       </div>
     </div>
+
+    <Pagination
+      :current-page="page"
+      :total-pages="totalPages"
+      :total-elements="totalElements"
+      @page-change="changePage"
+    />
 
     <BookingForm v-model:visible="showCreateDialog" @save="handleCreateBooking" />
   </div>

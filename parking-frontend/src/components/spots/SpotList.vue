@@ -3,9 +3,10 @@ import { ref, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useParkingSpotStore } from '@/stores/parkingSpotStore'
 import SpotForm from './SpotForm.vue'
+import Pagination from '@/components/common/Pagination.vue'
 
 const spotStore = useParkingSpotStore()
-const { spots, loading, error } = storeToRefs(spotStore)
+const { spots, loading, error, page, totalPages } = storeToRefs(spotStore)
 
 const dialogVisible = ref(false)
 const selectedSpot = ref(null)
@@ -38,6 +39,10 @@ const handleSave = async (spotData) => {
   }
   dialogVisible.value = false
 }
+
+const changePage = (newPage) => {
+  spotStore.changePage(newPage)
+}
 </script>
 
 <template>
@@ -48,6 +53,7 @@ const handleSave = async (spotData) => {
 
     <div v-if="loading" class="loading">Загрузка...</div>
     <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-else-if="spots.length === 0" class="empty">Нет данных</div>
     <table v-else class="data-table">
       <thead>
         <tr>
@@ -73,6 +79,8 @@ const handleSave = async (spotData) => {
         </tr>
       </tbody>
     </table>
+
+    <Pagination :current-page="page" :total-pages="totalPages" @page-change="changePage" />
 
     <SpotForm v-model:visible="dialogVisible" :spot="selectedSpot" @save="handleSave" />
   </div>
@@ -132,7 +140,12 @@ const handleSave = async (spotData) => {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 1.125rem;
+  font-size: 0.875rem;
+  color: #3b82f6;
+}
+
+.btn-icon:hover {
+  text-decoration: underline;
 }
 
 .btn-danger {
@@ -140,13 +153,18 @@ const handleSave = async (spotData) => {
 }
 
 .loading,
-.error {
+.error,
+.empty {
   text-align: center;
   padding: 2rem;
 }
 
 .error {
   color: #ef4444;
+}
+
+.empty {
+  color: #9ca3af;
 }
 
 .status-badge {

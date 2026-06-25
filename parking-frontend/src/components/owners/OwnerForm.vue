@@ -21,7 +21,6 @@ const loading = ref(false)
 
 const isEdit = computed(() => !!props.owner?.id)
 
-// Валидация
 const validate = () => {
   errors.value = {}
 
@@ -38,7 +37,6 @@ const validate = () => {
   return Object.keys(errors.value).length === 0
 }
 
-// Следим за изменением owner для заполнения формы
 watch(
   () => props.owner,
   (newOwner) => {

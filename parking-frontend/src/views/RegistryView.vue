@@ -14,9 +14,9 @@ const spotStore = useParkingSpotStore()
 const activeTab = ref('owners')
 
 const tabs = computed(() => [
-  { key: 'owners', label: 'Владельцы', count: ownerStore.owners?.length || 0 },
-  { key: 'cars', label: 'Автомобили', count: carStore.cars?.length || 0 },
-  { key: 'spots', label: 'Места', count: spotStore.spots?.length || 0 },
+  { key: 'owners', label: 'Владельцы', count: ownerStore.totalElements || 0 },
+  { key: 'cars', label: 'Автомобили', count: carStore.totalElements || 0 },
+  { key: 'spots', label: 'Места', count: spotStore.totalElements || 0 },
 ])
 
 onMounted(async () => {
@@ -57,9 +57,8 @@ onMounted(async () => {
   </div>
 </template>
 
-=
-
 <style scoped>
+/* стили остаются как были */
 .registry {
   padding: 1.5rem;
 }

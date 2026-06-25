@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { ownerApi } from '@/api/ownerApi'
 
 export const useOwnerStore = defineStore('owners', () => {
@@ -7,12 +7,37 @@ export const useOwnerStore = defineStore('owners', () => {
   const loading = ref(false)
   const error = ref(null)
 
-  const fetchOwners = async () => {
+  const page = ref(0)
+  const size = ref(10)
+  const totalElements = ref(0)
+
+  const totalPages = computed(() => {
+    if (totalElements.value === 0) return 0
+    return Math.ceil(totalElements.value / size.value)
+  })
+
+  const fetchOwners = async (newPage = page.value) => {
     loading.value = true
     error.value = null
     try {
-      const response = await ownerApi.getAll()
-      owners.value = response.data.owners || []
+      const response = await ownerApi.getAll(newPage, size.value)
+
+      if (response.data?.content) {
+        owners.value = response.data.content || []
+        totalElements.value = response.data.totalElements || 0
+        page.value = newPage
+      } else if (Array.isArray(response.data)) {
+        owners.value = response.data
+        totalElements.value = response.data.length
+        page.value = 0
+      } else if (response.data?.owners) {
+        owners.value = response.data.owners || []
+        totalElements.value = owners.value.length
+        page.value = 0
+      } else {
+        owners.value = []
+        totalElements.value = 0
+      }
     } catch (err) {
       error.value = 'Ошибка загрузки владельцев'
       console.error(err)
@@ -27,12 +52,21 @@ export const useOwnerStore = defineStore('owners', () => {
       return
     }
     loading.value = true
+    error.value = null
     try {
       const response = await ownerApi.search(name)
-      owners.value = response.data ? [response.data] : []
+      if (response.data) {
+        owners.value = [response.data]
+        totalElements.value = 1
+        page.value = 0
+      } else {
+        owners.value = []
+        totalElements.value = 0
+      }
     } catch (err) {
       if (err.response?.status === 404) {
         owners.value = []
+        totalElements.value = 0
       } else {
         error.value = 'Ошибка поиска'
       }
@@ -43,6 +77,7 @@ export const useOwnerStore = defineStore('owners', () => {
 
   const createOwner = async (ownerData) => {
     loading.value = true
+    error.value = null
     try {
       const response = await ownerApi.create(ownerData)
       await fetchOwners()
@@ -57,6 +92,7 @@ export const useOwnerStore = defineStore('owners', () => {
 
   const updateOwner = async (id, ownerData) => {
     loading.value = true
+    error.value = null
     try {
       const response = await ownerApi.update(id, ownerData)
       await fetchOwners()
@@ -71,6 +107,7 @@ export const useOwnerStore = defineStore('owners', () => {
 
   const deleteOwner = async (id) => {
     loading.value = true
+    error.value = null
     try {
       await ownerApi.delete(id)
       await fetchOwners()
@@ -82,14 +119,25 @@ export const useOwnerStore = defineStore('owners', () => {
     }
   }
 
+  const changePage = (newPage) => {
+    if (newPage >= 0 && newPage < totalPages.value) {
+      fetchOwners(newPage)
+    }
+  }
+
   return {
     owners,
     loading,
     error,
+    page,
+    size,
+    totalElements,
+    totalPages,
     fetchOwners,
     searchOwners,
     createOwner,
     updateOwner,
     deleteOwner,
+    changePage,
   }
 })

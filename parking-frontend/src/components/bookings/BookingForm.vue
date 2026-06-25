@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, computed } from 'vue'
+import { ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useCarStore } from '@/stores/carStore'
 import { useParkingSpotStore } from '@/stores/parkingSpotStore'
@@ -13,19 +13,27 @@ const emit = defineEmits(['update:visible', 'save'])
 const carStore = useCarStore()
 const spotStore = useParkingSpotStore()
 const { cars } = storeToRefs(carStore)
-const { spots } = storeToRefs(spotStore)
+const { freeSpots } = storeToRefs(spotStore)
 
 const form = ref({
   car_id: null,
   spot_id: null,
+  start_time: '',
+  end_time: '',
 })
 
 const errors = ref({})
 const loading = ref(false)
 
-const freeSpots = computed(() => {
-  return spots.value.filter((spot) => !spot.occupied)
-})
+const setDefaultStartTime = () => {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  const hours = String(now.getHours()).padStart(2, '0')
+  const minutes = String(now.getMinutes()).padStart(2, '0')
+  form.value.start_time = `${year}-${month}-${day}T${hours}:${minutes}`
+}
 
 const validate = () => {
   errors.value = {}
@@ -38,6 +46,18 @@ const validate = () => {
     errors.value.spot_id = 'Выберите парковочное место'
   }
 
+  if (!form.value.start_time) {
+    errors.value.start_time = 'Выберите время начала'
+  }
+
+  if (form.value.end_time && form.value.start_time) {
+    const start = new Date(form.value.start_time)
+    const end = new Date(form.value.end_time)
+    if (end <= start) {
+      errors.value.end_time = 'Время окончания должно быть позже времени начала'
+    }
+  }
+
   return Object.keys(errors.value).length === 0
 }
 
@@ -45,8 +65,14 @@ watch(
   () => props.visible,
   async (visible) => {
     if (visible) {
-      await Promise.all([carStore.fetchCars(), spotStore.fetchSpots()])
-      form.value = { car_id: null, spot_id: null }
+      await Promise.all([carStore.fetchCars(), spotStore.fetchFreeSpots()])
+      form.value = {
+        car_id: null,
+        spot_id: null,
+        start_time: '',
+        end_time: '',
+      }
+      setDefaultStartTime()
       errors.value = {}
     }
   },
@@ -57,10 +83,15 @@ const save = async () => {
 
   loading.value = true
   try {
-    await emit('save', {
+    const bookingData = {
       car_id: form.value.car_id,
       spot_id: form.value.spot_id,
-    })
+      start_time: form.value.start_time,
+    }
+    if (form.value.end_time) {
+      bookingData.end_time = form.value.end_time
+    }
+    await emit('save', bookingData)
     close()
   } catch (error) {
     console.error('Save error:', error)
@@ -99,10 +130,33 @@ const close = () => {
           <select v-model="form.spot_id" class="form-input" :class="{ error: errors.spot_id }">
             <option :value="null">Выберите место</option>
             <option v-for="spot in freeSpots" :key="spot.id" :value="spot.id">
-              Место {{ spot.number }} - {{ spot.occupied ? 'Занято' : 'Свободно' }}
+              Место {{ spot.number }}
             </option>
           </select>
           <span v-if="errors.spot_id" class="form-error">{{ errors.spot_id }}</span>
+          <div v-if="freeSpots.length === 0" class="form-hint">Свободных мест нет</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Время начала *</label>
+          <input
+            v-model="form.start_time"
+            type="datetime-local"
+            class="form-input"
+            :class="{ error: errors.start_time }"
+          />
+          <span v-if="errors.start_time" class="form-error">{{ errors.start_time }}</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Время окончания</label>
+          <input
+            v-model="form.end_time"
+            type="datetime-local"
+            class="form-input"
+            :class="{ error: errors.end_time }"
+          />
+          <span v-if="errors.end_time" class="form-error">{{ errors.end_time }}</span>
         </div>
       </div>
 
@@ -161,6 +215,10 @@ const close = () => {
   color: #6b7280;
 }
 
+.modal__close:hover {
+  color: #374151;
+}
+
 .modal__body {
   padding: 1.5rem;
 }
@@ -204,6 +262,13 @@ const close = () => {
   color: #ef4444;
 }
 
+.form-hint {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
 .btn {
   padding: 0.5rem 1rem;
   border: none;
@@ -235,5 +300,13 @@ const close = () => {
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+input[type='datetime-local'] {
+  appearance: none;
+}
+
+input[type='datetime-local']::-webkit-calendar-picker-indicator {
+  cursor: pointer;
 }
 </style>

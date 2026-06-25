@@ -3,9 +3,10 @@ import { ref, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useCarStore } from '@/stores/carStore'
 import CarForm from './CarForm.vue'
+import Pagination from '@/components/common/Pagination.vue'
 
 const carStore = useCarStore()
-const { cars, loading, error } = storeToRefs(carStore)
+const { cars, loading, error, page, totalPages, totalElements } = storeToRefs(carStore)
 
 const dialogVisible = ref(false)
 const selectedCar = ref(null)
@@ -47,6 +48,10 @@ const handleSave = async (carData) => {
   }
   dialogVisible.value = false
 }
+
+const changePage = (newPage) => {
+  carStore.changePage(newPage)
+}
 </script>
 
 <template>
@@ -64,6 +69,7 @@ const handleSave = async (carData) => {
 
     <div v-if="loading" class="loading">Загрузка...</div>
     <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-else-if="cars.length === 0" class="empty">Нет данных</div>
     <table v-else class="data-table">
       <thead>
         <tr>
@@ -87,6 +93,13 @@ const handleSave = async (carData) => {
         </tr>
       </tbody>
     </table>
+
+    <Pagination
+      :current-page="page"
+      :total-pages="totalPages"
+      :total-elements="totalElements"
+      @page-change="changePage"
+    />
 
     <CarForm v-model:visible="dialogVisible" :car="selectedCar" @save="handleSave" />
   </div>
@@ -158,7 +171,12 @@ const handleSave = async (carData) => {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 1.125rem;
+  font-size: 0.875rem;
+  color: #3b82f6;
+}
+
+.btn-icon:hover {
+  text-decoration: underline;
 }
 
 .btn-danger {
@@ -166,12 +184,17 @@ const handleSave = async (carData) => {
 }
 
 .loading,
-.error {
+.error,
+.empty {
   text-align: center;
   padding: 2rem;
 }
 
 .error {
   color: #ef4444;
+}
+
+.empty {
+  color: #9ca3af;
 }
 </style>
